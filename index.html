@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Girasol 🌻</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            overflow: hidden;
+            background: skyblue;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: Arial, sans-serif;
+        }
+
+        canvas {
+            width: 100vw;
+            height: 100vh;
+            display: block;
+        }
+
+        .mensaje {
+            position: fixed;
+            top: 25px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: white;
+            font-size: 28px;
+            font-weight: bold;
+            text-shadow: 2px 2px 5px #555;
+            text-align: center;
+            pointer-events: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="mensaje">🌻 Un girasol para ti 🌻</div>
+
+    <canvas id="canvas"></canvas>
+
+    <script>
+        const canvas = document.getElementById("canvas");
+        const ctx = canvas.getContext("2d");
+
+        function ajustarCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        ajustarCanvas();
+
+        window.addEventListener("resize", ajustarCanvas);
+
+        // --------------------------------
+        // DIBUJAR PÉTALO
+        // --------------------------------
+
+        function dibujarPetalo(x, y, angulo, escala = 1) {
+
+            ctx.save();
+
+            ctx.translate(x, y);
+            ctx.rotate(angulo);
+
+            ctx.beginPath();
+
+            ctx.moveTo(0, 0);
+
+            ctx.bezierCurveTo(
+                25 * escala,
+                -15 * escala,
+                55 * escala,
+                -10 * escala,
+                65 * escala,
+                0
+            );
+
+            ctx.bezierCurveTo(
+                55 * escala,
+                10 * escala,
+                25 * escala,
+                15 * escala,
+                0,
+                0
+            );
+
+            ctx.fillStyle = "#FFD700";
+            ctx.fill();
+
+            ctx.strokeStyle = "#E6A800";
+            ctx.lineWidth = 1;
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        // --------------------------------
+        // DIBUJAR GIRASOL
+        // --------------------------------
+
+        function dibujarGirasol() {
+
+            const x = canvas.width / 2;
+            const y = canvas.height / 2 - 80;
+
+            // Tallo
+            ctx.save();
+
+            ctx.beginPath();
+            ctx.moveTo(x, y + 30);
+            ctx.lineTo(x, y + 300);
+
+            ctx.strokeStyle = "#3D7A3A";
+            ctx.lineWidth = 12;
+            ctx.lineCap = "round";
+            ctx.stroke();
+
+            ctx.restore();
+
+            // Hoja izquierda
+            ctx.save();
+
+            ctx.translate(x, y + 180);
+            ctx.rotate(-0.5);
+
+            ctx.beginPath();
+            ctx.ellipse(
+                0,
+                0,
+                80,
+                30,
+                0,
+                0,
+                Math.PI * 2
+            );
+
+            ctx.fillStyle = "#4CAF50";
+            ctx.fill();
+
+            ctx.restore();
+
+            // Hoja derecha
+            ctx.save();
+
+            ctx.translate(x, y + 230);
+            ctx.rotate(0.5);
+
+            ctx.beginPath();
+            ctx.ellipse(
+                0,
+                0,
+                80,
+                30,
+                0,
+                0,
+                Math.PI * 2
+            );
+
+            ctx.fillStyle = "#4CAF50";
+            ctx.fill();
+
+            ctx.restore();
+
+            // Pétalos
+            const cantidadPetalos = 18;
+
+            for (let i = 0; i < cantidadPetalos; i++) {
+
+                const angulo =
+                    (Math.PI * 2 / cantidadPetalos) * i;
+
+                dibujarPetalo(
+                    x,
+                    y,
+                    angulo,
+                    1
+                );
+            }
+
+            // Segunda capa de pétalos
+            for (let i = 0; i < cantidadPetalos; i++) {
+
+                const angulo =
+                    (Math.PI * 2 / cantidadPetalos) * i
+                    + Math.PI / cantidadPetalos;
+
+                dibujarPetalo(
+                    x,
+                    y,
+                    angulo,
+                    0.75
+                );
+            }
+
+            // Centro del girasol
+            ctx.beginPath();
+
+            ctx.arc(
+                x,
+                y,
+                55,
+                0,
+                Math.PI * 2
+            );
+
+            ctx.fillStyle = "#704214";
+            ctx.fill();
+
+            // Detalles del centro
+            for (let i = 0; i < 40; i++) {
+
+                const angulo =
+                    Math.random() * Math.PI * 2;
+
+                const radio =
+                    Math.random() * 45;
+
+                const px =
+                    x + Math.cos(angulo) * radio;
+
+                const py =
+                    y + Math.sin(angulo) * radio;
+
+                ctx.beginPath();
+
+                ctx.arc(
+                    px,
+                    py,
+                    3,
+                    0,
+                    Math.PI * 2
+                );
+
+                ctx.fillStyle = "#9A5A24";
+                ctx.fill();
+            }
+        }
+
+        // --------------------------------
+        // DECORACIÓN
+        // --------------------------------
+
+        function dibujarEstrellas() {
+
+            for (let i = 0; i < 50; i++) {
+
+                const x = Math.random() * canvas.width;
+                const y = Math.random() * canvas.height;
+
+                ctx.beginPath();
+
+                ctx.arc(
+                    x,
+                    y,
+                    2,
+                    0,
+                    Math.PI * 2
+                );
+
+                ctx.fillStyle = "rgba(255,255,255,0.7)";
+                ctx.fill();
+            }
+        }
+
+        // --------------------------------
+        // EJECUTAR
+        // --------------------------------
+
+        dibujarEstrellas();
+        dibujarGirasol();
+
+        // Volver a dibujar al cambiar el tamaño
+        window.addEventListener("resize", () => {
+
+            ctx.clearRect(
+                0,
+                0,
+                canvas.width,
+                canvas.height
+            );
+
+            dibujarEstrellas();
+            dibujarGirasol();
+        });
+
+    </script>
+
+</body>
+</html>
